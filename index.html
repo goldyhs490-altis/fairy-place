@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>For My Fairy Bhagyashri</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            background-color: #000;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            overflow: hidden;
+            position: fixed; /* Scrolling aur zoom lock karne ke liye */
+        }
+
+        /* --- Welcome Screen --- */
+        #screen1 {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            width: 100%;
+            background: radial-gradient(circle, #001d3d 0%, #000 100%);
+            z-index: 10;
+        }
+
+        .portal {
+            width: 220px;
+            height: 220px;
+            border-radius: 50%;
+            border: 2px solid rgba(0, 242, 255, 0.5);
+            box-shadow: 0 0 40px #00f2ff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 50px;
+            animation: moonBreath 4s infinite ease-in-out;
+        }
+
+        /* --- Moon Breath Glow Effect --- */
+        @keyframes moonBreath {
+            0%, 100% { box-shadow: 0 0 20px #00f2ff, inset 0 0 10px #00f2ff; opacity: 0.7; transform: scale(1); }
+            50% { box-shadow: 0 0 60px #00f2ff, inset 0 0 30px #00f2ff; opacity: 1; transform: scale(1.03); }
+        }
+
+        .instruction {
+            font-size: 1.1rem;
+            color: #00f2ff;
+            text-align: center;
+            margin-bottom: 30px;
+            letter-spacing: 1px;
+            text-shadow: 0 0 10px rgba(0, 242, 255, 0.5);
+        }
+
+        .fingerprint-container {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        #fingerprint-icon {
+            font-size: 80px;
+            filter: drop-shadow(0 0 15px #00f2ff);
+            cursor: pointer;
+        }
+
+        .scanning-line {
+            width: 100%;
+            height: 4px;
+            background: #00f2ff;
+            position: absolute;
+            top: 0;
+            box-shadow: 0 0 20px #00f2ff;
+            display: none;
+        }
+
+        @keyframes scanAnim {
+            0% { top: 0; }
+            100% { top: 100%; }
+        }
+
+        /* --- Content Screen --- */
+        #screen2 {
+            display: none;
+            position: relative;
+            width: 100%;
+            height: 100vh;
+        }
+
+        video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover; /* Resolution maintain rahega bina zoom ke */
+        }
+
+        .overlay-text {
+            position: absolute;
+            bottom: 12%;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 90%;
+            text-align: center;
+            background: rgba(0, 0, 0, 0.4);
+            padding: 25px;
+            border-radius: 30px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        /* Text Glow Breath Effect */
+        .glow-text {
+            color: #fff;
+            text-shadow: 0 0 10px #fff;
+            animation: textBreath 3s infinite ease-in-out;
+        }
+
+        @keyframes textBreath {
+            0%, 100% { text-shadow: 0 0 5px #fff, 0 0 10px #00f2ff; transform: scale(1); }
+            50% { text-shadow: 0 0 20px #fff, 0 0 30px #00f2ff; transform: scale(1.02); }
+        }
+
+        h1 { font-size: 1.4rem; margin: 0; }
+        p { font-size: 1rem; color: #d1d1d1; margin: 10px 0; }
+        .love-tag { color: #ff4d6d; font-size: 1.3rem; margin-top: 15px; display: block; }
+
+    </style>
+</head>
+<body>
+
+    <audio id="bgMusic" loop>
+        <source src="All I Have.mp3" type="audio/mpeg">
+    </audio>
+
+    <div id="screen1">
+        <div class="portal">
+            <span style="font-size: 70px;">🧚‍♀️</span>
+        </div>
+        <div class="instruction">
+            This place is only for Fairies.<br>
+            <b>Verify Identity Ok?</b>
+        </div>
+        
+        <div class="fingerprint-container" id="scanner">
+            <div class="scanning-line" id="line"></div>
+            <div id="fingerprint-icon">🔘</div>
+            <p id="status" style="margin-top: 20px;">Place Finger on Symbol</p>
+        </div>
+    </div>
+
+    <div id="screen2">
+        <video id="bgVideo" playsinline loop muted>
+            <source src="214481_medium.mp4" type="video/mp4">
+        </video>
+        <div class="overlay-text">
+            <h1 class="glow-text">Miss Fairy ✨</h1>
+            <p>Enjoy this Beauty and relax...</p>
+            <p>Come with me let's explore the dream City together</p>
+            <h2 class="glow-text" style="color: #00f2ff;">Good night my fairy lady</h2>
+            <b class="love-tag">I love you ❤️🧿</b>
+        </div>
+    </div>
+
+    <script>
+        const scanner = document.getElementById('scanner');
+        const line = document.getElementById('line');
+        const status = document.getElementById('status');
+        const screen1 = document.getElementById('screen1');
+        const screen2 = document.getElementById('screen2');
+        const bgMusic = document.getElementById('bgMusic');
+        const bgVideo = document.getElementById('bgVideo');
+
+        let pressTimer;
+
+        function startScan(e) {
+            e.preventDefault();
+            line.style.display = 'block';
+            line.style.animation = 'scanAnim 1.5s infinite linear';
+            status.innerText = "Scanning Miss Fairy Bhagyashri...";
+            status.style.color = "#00f2ff";
+
+            pressTimer = setTimeout(() => {
+                status.innerText = "Verification Successful! Enter Now";
+                status.style.color = "#00ff88";
+                setTimeout(showMain, 1000);
+            }, 3000);
+        }
+
+        function endScan() {
+            clearTimeout(pressTimer);
+            if (status.innerText.indexOf("Successful") === -1) {
+                line.style.display = 'none';
+                status.innerText = "Keep Holding Finger...";
+                status.style.color = "#ff4d6d";
+            }
+        }
+
+        function showMain() {
+            screen1.style.display = 'none';
+            screen2.style.display = 'block';
+            bgVideo.muted = false;
+            bgVideo.play();
+            bgMusic.play();
+        }
+
+        // Phone Touch Events
+        scanner.addEventListener('touchstart', startScan);
+        scanner.addEventListener('touchend', endScan);
+        
+        // PC Mouse Events
+        scanner.addEventListener('mousedown', startScan);
+        scanner.addEventListener('mouseup', endScan);
+
+    </script>
+</body>
+</html>
